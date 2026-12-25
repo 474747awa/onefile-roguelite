@@ -1,0 +1,273 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT | Copyright (c) 2026 OneFile Roguelite contributors -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b141a"><title>OneFile Roguelite</title>
+<style>
+:root{color-scheme:dark;--bg:#0a1319;--panel:#101e26;--stroke:#354954;--ink:#e2eee9;--dim:#9caeb3;--mint:#94e5bc;--gold:#f4c579;font:14px system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden}body{color:var(--ink);background:radial-gradient(ellipse at 50% 20%,#172730 0,#0d181f 55%,#080f14 100%);user-select:none;-webkit-tap-highlight-color:transparent}
+button,textarea{font:inherit}button{cursor:pointer;color:var(--ink);border:1px solid var(--stroke);background:#192932;border-radius:3px;padding:8px 12px;min-height:34px;touch-action:manipulation}button:hover,button:focus-visible{border-color:var(--mint);outline:none}button:disabled{opacity:.42;cursor:not-allowed}button.primary{background:var(--mint);color:#102c28;border-color:var(--mint);font-weight:750}button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold);background:#302e26}
+#shell{width:min(1100px,100%);margin:auto;height:100%;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+header,footer,.row,.buttons{display:flex;align-items:center;gap:10px}header{border-bottom:1px solid var(--stroke);padding-bottom:7px}header b{letter-spacing:-.025em;font-size:clamp(17px,2.3vw,24px)}.logo{width:21px;height:21px;display:inline-grid;place-items:center;background:var(--mint);color:#102921;font:900 14px monospace;box-shadow:3px 3px 0 #476c5f}.mono,.cap,.hint,kbd,small{font:11px ui-monospace,Consolas,monospace;letter-spacing:.05em}.cap{color:var(--mint);text-transform:uppercase}.grow{flex:1}.hint,.intro,small{color:var(--dim)}
+#stage{display:grid;position:relative;place-items:center;overflow:hidden;min-height:0;border:1px solid #30424b;background:repeating-linear-gradient(135deg,#101c23 0 2px,#111e25 2px 6px)}
+canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none;cursor:crosshair;background:#16272f}
+#prefs{display:flex;gap:5px}footer{justify-content:space-between;flex-wrap:wrap}.slot{padding:5px 10px;font:12px ui-monospace,monospace}#banner{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:#17232af0;border:1px solid var(--stroke);padding:5px 11px;pointer-events:none;font-size:12px;max-width:90%;text-align:center;z-index:2}#banner:empty{display:none}
+#veil{position:fixed;inset:0;z-index:4;display:grid;align-items:center;justify-items:center;padding:10px;background:#07101791;overflow:auto}#veil[hidden]{display:none}.card{width:min(414px,96vw);max-height:94vh;max-height:94dvh;overflow:auto;background:#102029;border:1px solid #547073;border-top:3px solid var(--mint);padding:clamp(15px,3vw,26px);box-shadow:0 16px 70px #0007}.card h1{font-size:clamp(25px,4vw,38px);line-height:1.04;letter-spacing:-.05em;margin:12px 0}.card p{color:#b5c5c7;line-height:1.5;margin:8px 0 15px}.buttons{align-items:stretch;flex-wrap:wrap}.actions{display:grid;gap:6px;margin-top:8px}.actions button{text-align:left}.actions strong{display:block;font-size:14px}.actions span{font-size:12px;color:#b5c5c7}kbd{background:#24333a;color:#cbdfd8;padding:1px 3px;border-radius:2px}textarea{width:100%;height:70px;resize:vertical;user-select:text;color:#daece5;background:#0a151b;border:1px solid var(--stroke);margin:6px 0;font:12px monospace}#note{font-size:12px;color:var(--gold);min-height:14px}
+#touch{display:none;align-items:center;justify-content:space-between;gap:5px}.stick{position:relative;width:76px;height:76px;border-radius:50%;touch-action:none;user-select:none;background:#162830;border:1px solid #527076;display:grid;place-items:center;color:#a5b7bb;font:9px monospace}.stick i{position:absolute;width:28px;height:28px;border-radius:50%;background:#647b83aa;pointer-events:none;border:1px solid #a1b9b5}.stick label{position:absolute;bottom:5px;pointer-events:none;font:8px monospace}.stick:last-child{border-color:#897457}.stick:last-child i{background:#a08864aa}
+@media(pointer:coarse),(hover:none){#touch{display:flex}.desktop{display:none}footer{display:block}footer>.row{justify-content:center}.cap.headtag{display:none}}
+@media(max-height:480px) and (pointer:coarse){#shell{gap:2px;padding-top:2px;padding-bottom:2px}header{padding-bottom:2px}header b{font-size:15px}header button{min-height:28px;padding:3px 8px}#touch{pointer-events:none;position:absolute;inset:auto max(9px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left));z-index:1}.stick{pointer-events:auto}.slot{min-height:30px;padding:2px 7px}}
+@media(max-width:420px){#shell{padding-left:6px;padding-right:6px}header{gap:7px}header .headtag{display:none}.slot{padding:4px 6px}}
+</style></head>
+<body><div id="shell">
+<header><span class="logo" aria-hidden="true">▦</span><b>OneFile Roguelite</b><span class="cap headtag"> / Field kit 01</span><div class="grow"></div><button id="menu" aria-label="Pause or resume">Menu</button></header>
+<main id="stage"><canvas id="board" width="240" height="152" aria-label="Top-down room, health, minimap and combat view"></canvas><div id="banner" role="status"></div></main>
+<footer><div class="row"><span class="cap">Loadout</span><div id="prefs"></div></div><span class="hint desktop">WASD / ARROWS · MOUSE + HOLD TO FIRE · 1–3 · ESC</span><div id="touch"><div class="stick" id="movePad" aria-label="Movement stick"><i></i><label>MOVE</label></div><span class="hint">LEFT / MOVE　 RIGHT / FIRE</span><div class="stick" id="aimPad" aria-label="Aim and fire stick"><i></i><label>FIRE</label></div></div></footer>
+</div><div id="veil" role="dialog" aria-modal="true" aria-labelledby="title"><section class="card"><div class="cap" id="eyebrow"></div><h1 id="title"></h1><p id="desc"></p><div id="content"></div></section></div>
+<script>
+'use strict';
+(() => {
+// 01 · 通用常量与小工具；没有导入的资源、原游戏参数或运行时依赖。
+const W=240,H=152,L=7,R=232,T=23,B=144,CX=120,CY=83,COUNT=8;
+const dirs=[[0,-1],[1,0],[0,1],[-1,0]], TAU=Math.PI*2;
+const $=id=>document.getElementById(id), cv=$('board'),ctx=cv.getContext('2d',{alpha:false});
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const unit=(x,y)=>{const l=Math.hypot(x,y);return l?[x/l,y/l]:[0,0]};
+function rng(seed){let s=seed>>>0;return ()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}}
+function shuffled(arr,random){let a=arr.slice();for(let i=a.length-1;i;i--){const j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const C={floor:'#20313a',wall:'#3d5054',edge:'#596d6e',ink:'#0e1c24',mint:'#96ebc1',blue:'#8ac3e8',gold:'#f6c87c',red:'#fb8a87',violet:'#c9a4f1',white:'#f5f4df'};
+// 02 · 配置注册表。在这里加新武器：唯一 id、名称、发射间隔、颜色和 fire 回调。
+// shot(angle, speed, power, turnRate=0)；散射只需对多个角度调用 shot。
+const WEAPONS=[
+ {id:'w1',name:'Weapon 1',note:'LINE',color:C.mint,interval:.21,fire:(a,shot)=>shot(a,136,3)},
+ {id:'w2',name:'Weapon 2',note:'FAN',color:C.gold,interval:.49,fire:(a,shot)=>[-.22,0,.22].forEach(d=>shot(a+d,110,2))},
+ {id:'w3',name:'Weapon 3',note:'SEEK',color:C.violet,interval:.38,fire:(a,shot)=>shot(a,86,4,3.7)}
+];
+// 在这里加新敌人：常规房从非 boss 定义中取样；step(e,dt) 可引用零依赖 AI 工具。
+const ENEMIES={
+ a:{name:'Enemy A',hp:8,speed:14,color:C.red,shape:'cross',step:chase},
+ b:{name:'Enemy B',hp:7,speed:11,color:C.violet,shape:'ring',step:ranged},
+ c:{name:'Enemy C',hp:9,speed:16,color:C.gold,shape:'wedge',step:dash},
+ boss:{name:'Boss',hp:80,speed:11,color:C.gold,shape:'boss',boss:true,step:bossStep}
+};
+// 在这里加新增益：稳定 id、名称/说明、apply；根据累计次数从基础属性重建，不重复叠加。
+const BUFFS=[
+ {id:'hp',name:'Hull',note:'+3 maximum health and restore 3.',apply:s=>s.maxHp+=3},
+ {id:'force',name:'Power',note:'+1 damage to each projectile.',apply:s=>s.power++},
+ {id:'tempo',name:'Tempo',note:'×1.12 firing rate.',apply:s=>s.rate*=1.12},
+ {id:'stride',name:'Stride',note:'+5 movement speed.',apply:s=>s.speed+=5},
+ {id:'calm',name:'Guard',note:'+0.18 s protection after a hit.',apply:s=>s.guard+=.18}
+];
+const stats=ids=>{let s={maxHp:12,speed:46,power:0,rate:1,guard:.85};ids.forEach(id=>BUFFS.find(b=>b.id===id).apply(s));return s};
+// 03 · 连通房间图：由种子拓展边界，再做 BFS；最远的房间是首领房。
+function makeMap(seed){
+ const random=rng(seed),rooms=[{x:0,y:0}],index=new Map([['0,0',0]]);
+ while(rooms.length<COUNT){
+  const frontier=[];rooms.forEach(r=>dirs.forEach(([dx,dy])=>{const x=r.x+dx,y=r.y+dy;if(!index.has(x+','+y)&&Math.abs(x)<=3&&Math.abs(y)<=3)frontier.push({x,y})}));
+  const n=frontier[Math.floor(random()*frontier.length)];index.set(n.x+','+n.y,rooms.length);rooms.push(n);
+ }
+ rooms.forEach(r=>r.links=dirs.map(([dx,dy])=>index.get((r.x+dx)+','+(r.y+dy))??-1));
+ rooms[0].depth=0;const q=[0];for(let head=0;head<q.length;head++){const i=q[head];for(const j of rooms[i].links)if(j>=0&&rooms[j].depth===undefined){rooms[j].depth=rooms[i].depth+1;q.push(j)}}
+ let boss=1;rooms.forEach((r,i)=>{if(r.depth>=rooms[boss].depth)boss=i});rooms[boss].boss=true;return rooms;
+}
+// 04 · 存档仅记录模板的房间检查点；导入先完整验证，再覆盖当前进度。
+const KEY='onefile-roguelite:run:v1', TAG='OFR1.';
+function validate(o){
+ const id=(x,max)=>Number.isInteger(x)&&x>=0&&x<max;
+ if(!o||o.format!=='onefile-roguelite'||o.version!==1||!Number.isInteger(o.seed)||o.seed<0||o.seed>0xffffffff||!id(o.room,COUNT)||!id(o.entry,5))throw Error('Wrong format, version or map.');
+ const map=makeMap(o.seed),list=(v)=>Array.isArray(v)&&v.length<=COUNT&&v.every(x=>id(x,COUNT))&&new Set(v).size===v.length;
+ if(!list(o.clear)||!list(o.seen)||!o.clear.includes(0)||!o.seen.includes(o.room)||!o.clear.every(i=>o.seen.includes(i))||!Array.isArray(o.buffs)||o.buffs.length>=COUNT||!o.buffs.every(k=>BUFFS.some(b=>b.id===k)))throw Error('Invalid room or upgrade data.');
+ if(!WEAPONS.some(w=>w.id===o.weapon)||!Number.isInteger(o.hp)||o.hp<0||o.hp>stats(o.buffs).maxHp||!['run','pick','win','lose'].includes(o.mode))throw Error('Invalid player state.');
+ const boss=map.findIndex(r=>r.boss),won=o.clear.includes(boss);
+ if((o.mode==='win')!==won||(o.mode==='lose')!==(o.hp===0)||(o.mode==='pick'&&(!o.clear.includes(o.room)||o.room===0||o.room===boss)))throw Error('Inconsistent checkpoint.');
+ if(o.clear.length-1-(won?1:0)-(o.mode==='pick'?1:0)!==o.buffs.length)throw Error('Invalid reward count.');
+ if(o.entry<4&&map[o.room].links[o.entry]<0)throw Error('Unknown entry door.');
+ return {format:o.format,version:1,seed:o.seed,room:o.room,entry:o.entry,clear:[...o.clear],seen:[...o.seen],buffs:[...o.buffs],hp:o.hp,mode:o.mode,weapon:o.weapon};
+}
+function encode(o){return TAG+btoa(JSON.stringify(o))}
+function decode(code){let s=code.trim();if(s.length>12000||!s.startsWith(TAG))throw Error('Not an OFR1 backup code.');return validate(JSON.parse(atob(s.slice(TAG.length))))}
+let saved=null,saveNote='',run=null,map=[],foes=[],shots=[],dust=[],hero=null,attrs=null,mode='home',back='home',time=0,shotClock=0,shake=0,last=0,toastTime=0;
+try{let raw=localStorage.getItem(KEY);if(raw)saved=validate(JSON.parse(raw))}catch(_){saveNote='Local save unavailable or unreadable. Backup codes still work.'}
+function persist(){saved=structuredCopy(run);try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(_){saveNote='Storage unavailable. Export a backup before closing.';toast(saveNote)}}
+function structuredCopy(o){return JSON.parse(JSON.stringify(o))}
+function fresh(){const seed=(Math.random()*4294967296)>>>0;load({format:'onefile-roguelite',version:1,seed,room:0,entry:4,clear:[0],seen:[0],buffs:[],hp:12,weapon:'w1',mode:'run'});persist()}
+function load(data){run=validate(data);map=makeMap(run.seed);attrs=stats(run.buffs);enter(run.room,run.entry,false);if(run.mode==='pick')showPick();else if(run.mode==='win'||run.mode==='lose')endMenu();else play()}
+function enter(index,entry,write=true){
+ run.room=index;run.entry=entry;if(!run.seen.includes(index))run.seen.push(index);
+ const spawn=[[CX,T+10],[R-10,CY],[CX,B-10],[L+10,CY],[CX,CY]][entry],was=hero;
+ hero={x:spawn[0],y:spawn[1],hp:run.hp,angle:was?.angle||0,inv:1.25,r:4};foes=[];shots=[];dust=[];shake=0;shotClock=0;
+ if(!run.clear.includes(index)){
+  const rr=map[index],random=rng((run.seed+Math.imul(index+1,374761))>>>0),keys=Object.keys(ENEMIES).filter(k=>!ENEMIES[k].boss);
+  // 用分散的候选位置，避开玩家入场点；相同种子、房间有相同敌人编成。
+  const sites=shuffled([[42,43],[117,43],[195,44],[47,115],[119,122],[195,116],[82,79],[160,78]],random).filter(([x,y])=>Math.hypot(x-hero.x,y-hero.y)>36);
+  if(rr.boss){const pos=sites.reduce((a,b)=>Math.hypot(a[0]-hero.x,a[1]-hero.y)>Math.hypot(b[0]-hero.x,b[1]-hero.y)?a:b);foes.push(enemy('boss',...pos,1));}
+  else for(let j=0;j<Math.min(sites.length,2+Math.min(rr.depth,3));j++){const k=keys[(index+j+Math.floor(random()*keys.length))%keys.length];foes.push(enemy(k,...sites[j],random()))}
+ }
+ if(write)persist();updateSlots();
+}
+function enemy(k,x,y,t){let d=ENEMIES[k];return {k,x,y,hp:d.hp,max:d.hp,r:d.boss?8:4,angle:0,clock:.65+t*.5,state:'idle',phase:1,hit:0}}
+function offer(){return shuffled(BUFFS,rng((run.seed+run.room*4139)>>>0)).slice(0,3)}
+function claim(b){if(mode!=='pick'||!offer().some(v=>v.id===b.id))return;let old=attrs.maxHp;run.buffs.push(b.id);attrs=stats(run.buffs);hero.hp=Math.min(attrs.maxHp,hero.hp+2+(attrs.maxHp-old));run.hp=hero.hp;run.mode='run';persist();play();toast('Room clear · exits unlocked')}
+function roomCleared(){shots=[];run.hp=hero.hp;run.clear.push(run.room);
+ if(map[run.room].boss){run.mode='win';persist();endMenu()}else{run.mode='pick';persist();showPick()}}
+// 05 · 移动、弹道与 AI。行为在固定时间步中推进；渲染不改游戏状态。
+function walk(e,dx,dy,s,dt){e.x=clamp(e.x+dx*s*dt,L+e.r,R-e.r);e.y=clamp(e.y+dy*s*dt,T+e.r,B-e.r)}
+function toward(e){return unit(hero.x-e.x,hero.y-e.y)}
+function foeShot(e,a,s,turn=0){shots.push({x:e.x,y:e.y,angle:a,speed:s,power:2,turn,life:3.3,friend:false,color:C.red})}
+function chase(e,dt){let [x,y]=toward(e);walk(e,x,y,ENEMIES[e.k].speed,dt)}
+function ranged(e,dt){let [x,y]=toward(e),d=dist(e,hero);walk(e,x,y,(d>63?1:d<36?-1:0)*ENEMIES[e.k].speed,dt);if(e.clock<=0){foeShot(e,Math.atan2(y,x),55);e.clock=1.9}}
+function dash(e,dt){
+ if(e.state==='rush'){walk(e,Math.cos(e.angle),Math.sin(e.angle),80,dt);if(e.clock<=0){e.state='idle';e.clock=1.35}return}
+ if(e.state==='tell'){if(e.clock<=0){e.state='rush';e.clock=.36}return}
+ chase(e,dt);if(e.clock<=0&&dist(e,hero)<94){let [x,y]=toward(e);e.angle=Math.atan2(y,x);e.state='tell';e.clock=.61}
+}
+function bossStep(e,dt){
+ if(e.phase===1&&e.hp<=e.max/2){e.phase=2;e.state='idle';e.clock=.95;shake=1.7;sparks(e.x,e.y,C.gold,20);toast('Boss · phase II')}
+ const [x,y]=toward(e);if(e.state==='tell'){
+  if(e.clock<=0){const n=e.phase===2?7:3;for(let i=0;i<n;i++)foeShot(e,e.angle+(i-(n-1)/2)*.23,e.phase===2?66:53);
+   if(e.phase===2)foeShot(e,e.angle+Math.PI,39,1.0);e.clock=e.phase===2?1:1.6;e.state='idle'}return
+ }
+ walk(e,x,y,dist(e,hero)>46?ENEMIES[e.k].speed:0,dt);if(e.clock<=0){e.angle=Math.atan2(y,x);e.state='tell';e.clock=.58}
+}
+function fire(a){
+ const w=WEAPONS.find(w=>w.id===run.weapon);w.fire(a,(angle,speed,power,turn=0)=>shots.push({x:hero.x+Math.cos(a)*5,y:hero.y+Math.sin(a)*5,angle,speed,power:power+attrs.power,turn,life:2.7,friend:true,color:w.color}));
+ shotClock=w.interval/attrs.rate;
+}
+function sparks(x,y,color,n){for(let i=0;i<n&&dust.length<110;i++){const a=Math.random()*TAU,v=8+Math.random()*30;dust.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,color,t:.12+Math.random()*.24})}}
+function hurt(d){if(hero.inv>0||mode!=='play')return;hero.hp=Math.max(0,hero.hp-d);hero.inv=attrs.guard;shake=2;sparks(hero.x,hero.y,C.red,10);
+ if(!hero.hp){run.hp=0;run.mode='lose';persist();endMenu()}}
+function bulletStep(dt){
+ for(const b of shots){
+  b.life-=dt;if(b.life<=0)continue;
+  if(b.turn){let target=b.friend?foes.reduce((p,e)=>e.hp>0&&(!p||dist(b,e)<dist(b,p))?e:p,null):hero;
+   if(target){const a=Math.atan2(target.y-b.y,target.x-b.x),da=Math.atan2(Math.sin(a-b.angle),Math.cos(a-b.angle));b.angle+=clamp(da,-b.turn*dt,b.turn*dt)}}
+  b.x+=Math.cos(b.angle)*b.speed*dt;b.y+=Math.sin(b.angle)*b.speed*dt;
+  if(b.x<L||b.x>R||b.y<T||b.y>B){b.life=0;continue}
+  if(b.friend){for(const e of foes)if(e.hp>0&&dist(b,e)<=e.r+1.3){e.hp-=b.power;e.hit=.09;b.life=0;sparks(e.x,e.y,b.color,e.hp<=0?9:3);if(e.hp<=0)shake=Math.max(shake,.8);break}}
+  else if(dist(b,hero)<hero.r+1.5){b.life=0;hurt(b.power);if(mode!=='play')return}
+ }
+ shots=shots.filter(b=>b.life>0);foes=foes.filter(e=>e.hp>0);
+}
+function stepDoor(){if(!run.clear.includes(run.room))return false;
+ const h=hero,links=map[run.room].links,dir=(h.y<=T+h.r+.1&&Math.abs(h.x-CX)<13)?0:(h.x>=R-h.r-.1&&Math.abs(h.y-CY)<13)?1:(h.y>=B-h.r-.1&&Math.abs(h.x-CX)<13)?2:(h.x<=L+h.r+.1&&Math.abs(h.y-CY)<13)?3:-1;
+ if(dir<0||links[dir]<0)return false;run.hp=hero.hp;enter(links[dir],(dir+2)%4);toast(map[run.room].boss?'Boss chamber':'Room '+String(run.room+1).padStart(2,'0'));return true;
+}
+function tick(dt){
+ if(mode!=='play')return;time+=dt;toastTime-=dt;if(toastTime<0)$('banner').textContent='';shake=Math.max(0,shake-8*dt);shotClock-=dt;hero.inv=Math.max(0,hero.inv-dt);
+ const [mx,my]=moveInput();walk(hero,mx,my,attrs.speed,dt);if(stepDoor())return;
+ let a=aimInput();if(a!==null){hero.angle=a;if(isFiring()&&shotClock<=0)fire(a)}
+ for(const e of foes){e.clock-=dt;e.hit=Math.max(0,e.hit-dt);ENEMIES[e.k].step(e,dt);if(dist(e,hero)<hero.r+e.r){hurt(e.k==='boss'?3:2);if(mode!=='play')return}}
+ bulletStep(dt);if(mode!=='play')return;
+ for(const p of dust){p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.98;p.vy*=.98}dust=dust.filter(p=>p.t>0);
+ if(!foes.length&&!run.clear.includes(run.room))roomCleared();
+}
+// 06 · 设备输入：两个独立 Pointer ID，不交换所有权。离焦清键，回到页面时不追赶丢失的帧。
+const keys=new Set(),mouse={x:CX+30,y:CY,known:false,held:false},pads={move:{x:0,y:0,id:null},aim:{x:0,y:0,id:null}};
+function bindPad(el,s){
+ const knob=el.querySelector('i');
+ const reset=()=>{s.x=s.y=0;s.id=null;knob.style.transform=''};
+ const move=e=>{const r=el.getBoundingClientRect(),radius=r.width*.36;let x=(e.clientX-r.left-r.width/2)/radius,y=(e.clientY-r.top-r.height/2)/radius;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}s.x=x;s.y=y;knob.style.transform='translate('+x*radius*.7+'px,'+y*radius*.7+'px)'};
+ el.onpointerdown=e=>{if(mode!=='play'||s.id!==null)return;e.preventDefault();s.id=e.pointerId;el.setPointerCapture(e.pointerId);move(e)};
+ el.onpointermove=e=>{if(s.id===e.pointerId)move(e)};el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{if(s.id===e.pointerId)reset()};s.reset=reset;
+}
+bindPad($('movePad'),pads.move);bindPad($('aimPad'),pads.aim);
+function clearInput(){keys.clear();mouse.held=false;mouse.known=false;pads.move.reset();pads.aim.reset()}
+function moveInput(){let x=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft')),y=Number(keys.has('KeyS')||keys.has('ArrowDown'))-Number(keys.has('KeyW')||keys.has('ArrowUp'));if(x||y)return unit(x,y);return Math.hypot(pads.move.x,pads.move.y)>.14?[pads.move.x,pads.move.y]:[0,0]}
+function aimInput(){return Math.hypot(pads.aim.x,pads.aim.y)>.18?Math.atan2(pads.aim.y,pads.aim.x):mouse.known?Math.atan2(mouse.y-hero.y,mouse.x-hero.x):null}
+function isFiring(){return mouse.held||Math.hypot(pads.aim.x,pads.aim.y)>.18}
+function trackMouse(e){const r=cv.getBoundingClientRect();mouse.x=(e.clientX-r.left)*W/r.width;mouse.y=(e.clientY-r.top)*H/r.height;mouse.known=true}
+cv.onpointerdown=e=>{if(e.pointerType==='touch'||e.button!==0||mode!=='play')return;trackMouse(e);mouse.held=true;cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(e.pointerType!=='touch'&&mode==='play')trackMouse(e)};cv.onpointerup=cv.onlostpointercapture=cv.onpointercancel=()=>{mouse.held=false};cv.oncontextmenu=e=>e.preventDefault();
+function switchTo(i){if(mode!=='play'||!WEAPONS[i])return;run.weapon=WEAPONS[i].id;updateSlots();persist()}
+function updateSlots(){const n=$('prefs');n.replaceChildren();WEAPONS.forEach((w,i)=>{let b=document.createElement('button');b.className='slot';b.setAttribute('aria-label',w.name+' · '+w.note);b.textContent=(i+1)+' '+w.note;b.setAttribute('aria-pressed',String(run?.weapon===w.id));b.onclick=()=>switchTo(i);n.append(b)})}
+window.addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA')return;if(e.code==='Escape'){e.preventDefault();if(mode==='play')pause();else if(mode==='pause')play();else if(mode==='data')backMenu();return}if(mode!=='play')return;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD'].includes(e.code)){e.preventDefault();keys.add(e.code)}if(/^Digit[1-9]$/.test(e.code))switchTo(Number(e.code.slice(5))-1)});
+window.addEventListener('keyup',e=>keys.delete(e.code));function suspend(){clearInput();last=0;if(mode==='play')pause()}
+window.addEventListener('blur',suspend);document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();last=0});window.addEventListener('pagehide',suspend);
+// 07 · 像素渲染：固定逻辑画布，整数倍显示。几何图元、像素符号均为本文件绘制。
+const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)};
+function line(x,y,ex,ey,color){let a=Math.round(x),b=Math.round(y);ex=Math.round(ex);ey=Math.round(ey);let dx=Math.abs(ex-a),dy=-Math.abs(ey-b),sx=a<ex?1:-1,sy=b<ey?1:-1,err=dx+dy;for(;;){rect(a,b,1,1,color);if(a===ex&&b===ey)break;const e=2*err;if(e>=dy){err+=dy;a+=sx}if(e<=dx){err+=dx;b+=sy}}}
+function txt(t,x,y,col=C.white,size=7){ctx.font='bold '+size+'px monospace';ctx.textBaseline='top';ctx.fillStyle=col;ctx.fillText(t,Math.round(x),Math.round(y))}
+const mask=(rows,x,y,colors)=>rows.forEach((r,dy)=>{for(let i=0;i<r.length;i++)if(colors[r[i]])rect(x+i,y+dy,1,1,colors[r[i]])});
+const glyphs={
+ player:['..1111..','.122221.','11233211','12333321','.122221.','..1221..','.11..11.'],
+ cross:['..111..','..121..','1122211','1233321','1122211','..121..','..111..'],
+ ring:['..111..','.12221.','1220221','1203021','1220221','.12221.','..111..'],
+ wedge:['...1...','..121..','.12221.','1223221','1233321','1122211','11...11'],
+ boss:['11.......11','121.111.121','12212221221','.122222221.','11233333211','12231113221','12233333221','.122222221.','..1222221..','.121111121.','11.......11']
+};
+function sprite(key,x,y,col,flash=false){let g=glyphs[key]||glyphs.cross;rect(x-g[0].length/2,y+g.length/2-1,g[0].length,2,'#132329');mask(g,x-Math.floor(g[0].length/2),y-Math.floor(g.length/2),{'1':C.ink,'2':flash?C.white:col,'3':flash?col:C.white})}
+function geometry(){
+ rect(0,0,W,H,C.ink);rect(3,19,W-6,130,C.edge);rect(4,21,W-8,126,C.wall);rect(L,T,R-L+1,B-T+1,C.floor);
+ const r=run?.room||0,seed=run?.seed||31;
+ for(let row=0;row<11;row++)for(let col=0;col<17;col++){let x=L+col*14+(row%2)*5,y=T+row*12;if(x>=R-4||y>=B-3)continue;let n=(Math.imul((col+2)*(row+3)+r*7,2137)^seed)>>>0;if(n%3===0){rect(x+2,y+2,3,1,'#2b3b43');rect(x+3,y+3,1,1,'#21323b')}else if(n%7===0)rect(x+1,y+4,2,1,'#192c35')}
+ for(const [x,y]of [[L+2,T+2],[R-8,T+2],[L+2,B-8],[R-8,B-8]]){rect(x,y,7,7,'#354951');rect(x+1,y+1,5,1,'#576a6b');rect(x+2,y+3,3,2,'#253740')}
+ const links=map[r]?.links||[-1,1,-1,1],clear=!run||run.clear.includes(r);links.forEach((v,i)=>{if(v<0)return;const hue=clear?(map[v]?.boss?C.gold:C.mint):C.red;
+ const [x,y,w,h]=[[CX-12,18,25,6],[R, CY-12,6,25],[CX-12,B,25,6],[2,CY-12,6,25]][i];
+ rect(x,y,w,h,clear?C.ink:'#533c41');if(i%2){rect(x,y,w,2,hue);rect(x,y+h-2,w,2,hue);if(!clear)for(let j=5;j<h-3;j+=5)rect(x,y+j,w,1,C.red)}
+ else{rect(x,y,2,h,hue);rect(x+w-2,y,2,h,hue);if(!clear)for(let j=5;j<w-3;j+=5)rect(x+j,y,1,h,C.red)}
+ });
+}
+function mini(){
+ if(!run)return;
+ const xs=map.map(r=>r.x),ys=map.map(r=>r.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),s=Math.min(5,Math.floor(15/(y1-y0||1)));
+ const xy=r=>[W-4-(x1-r.x)*s,2+(r.y-y0)*s];
+ map.forEach((r,i)=>{const [x,y]=xy(r);r.links.forEach((j,k)=>{if(j>=0&&(k===1||k===2)){const [a,b]=xy(map[j]);line(x,y,a,b,'#466065')}})});
+ map.forEach((r,i)=>{const [x,y]=xy(r);rect(x-1,y-1,3,3,i===run.room?C.white:r.boss?C.gold:run.clear.includes(i)?C.mint:run.seen.includes(i)?C.blue:'#62808a')});
+}
+function draw(){
+ ctx.imageSmoothingEnabled=false;ctx.save();rect(0,0,W,H,C.ink);ctx.beginPath();ctx.rect(0,18,W,H-18);ctx.clip();if(shake>.5)ctx.translate(Math.round(Math.sin(time*76)*shake),Math.round(Math.cos(time*94)*shake*.7));geometry();
+ if(hero){
+  for(const e of foes){let d=ENEMIES[e.k],xx=Math.cos(e.angle),yy=Math.sin(e.angle);
+   if(e.state==='tell')for(let t=6;t<30;t+=4)rect(e.x+xx*t,e.y+yy*t,2,1,C.gold);
+   sprite(d.shape,e.x,e.y,e.phase===2?C.red:d.color,e.hit>0);
+   if(e.hp<e.max&&!d.boss){rect(e.x-4,e.y-7,9,1,C.ink);rect(e.x-4,e.y-7,Math.ceil(9*Math.max(0,e.hp)/e.max),1,d.color)}
+  }
+  for(const b of shots){const x=Math.cos(b.angle),y=Math.sin(b.angle);line(b.x-3*x,b.y-3*y,b.x,b.y,b.color);rect(b.x,b.y,b.friend?1:2,b.friend?1:2,C.white)}
+  if(hero.inv<=0||Math.floor(hero.inv*14)%2===0)sprite('player',hero.x,hero.y,C.mint);let x=Math.cos(hero.angle),y=Math.sin(hero.angle);line(hero.x+x*3,hero.y+y*3,hero.x+x*7,hero.y+y*7,C.mint);
+  dust.forEach(p=>rect(p.x,p.y,1,1,p.color));
+ }
+ ctx.restore();rect(0,0,W,18,C.ink);rect(1,17,W-2,1,'#475a5d');if(run){
+  txt('PLAYER',4,2,C.mint);rect(4,11,41,3,'#35444b');rect(4,11,Math.round(41*hero.hp/attrs.maxHp),3,C.mint);txt(hero.hp+'/'+attrs.maxHp,49,5,C.white);
+  txt('ROOM '+String(run.room+1).padStart(2,'0'),80,2,C.white);txt(run.clear.includes(run.room)?'OPEN':'LOCK',80,10,run.clear.includes(run.room)?C.mint:C.red,6);
+  let b=foes.find(e=>ENEMIES[e.k].boss);if(b){txt('BOSS '+(b.phase===1?'I':'II'),133,2,C.gold);rect(133,11,38,3,'#473339');rect(133,11,Math.ceil(38*Math.max(0,b.hp)/b.max),3,C.red)}
+  else txt('CLEAR '+run.clear.length+'/'+COUNT,133,5,C.blue,6);mini();
+ }else{txt('ONEFILE / FIELD KIT 01',5,6,C.mint);txt('STANDBY',193,6,C.gold)}
+}
+// 08 · UI 与生命周期。所有模板数据均作为文本展示，备份不会当成脚本或 HTML 执行。
+function toast(t){$('banner').textContent=t;toastTime=2}
+function button(label,action,primary=false){const n=document.createElement('button');n.textContent=label;n.onclick=action;if(primary)n.className='primary';return n}
+function group(...els){let div=document.createElement('div');div.className='buttons';div.append(...els);$('content').append(div);return div}
+function panel(name,tag,title,description){clearInput();mode=name;$('veil').hidden=false;$('eyebrow').textContent=tag;$('title').textContent=title;$('desc').textContent=description;$('content').replaceChildren();$('banner').textContent='';$('menu').disabled=true}
+function home(){
+ panel('home','OFFLINE FIELD KIT  /  01','OneFile Roguelite','Move through lit gates, clear rooms and choose upgrades. Reach the gold room to challenge the Boss.');
+ const actions=[];if(saved)actions.push(button('Continue',()=>load(saved),true));actions.push(button('New run',saved?confirmNew:fresh,!saved),button('Backup',()=>dataMenu('home')));group(...actions);
+ const p=document.createElement('p');p.className='mono';p.textContent=saveNote||'8 rooms  /  3 weapons  /  1 file';$('content').append(p)
+}
+function play(){clearInput();last=0;mode='play';$('veil').hidden=true;$('menu').disabled=false;$('menu').textContent='Menu';$('menu').blur()}
+function pause(){panel('pause','FIELD MENU','Paused','Combat is frozen. Continue resumes this exact frame. Backups restart the current room from its entry checkpoint.');group(button('Resume',play,true),button('Backup',()=>dataMenu('pause')),button('New run',confirmNew));}
+function confirmNew(){const prev=mode;panel('confirm','NEW SEED','Start a new run?','Starting replaces this template’s local checkpoint. Export it first if you want to keep it.');group(button('Cancel',prev==='home'?home:prev==='pause'?pause:endMenu,true),button('Start new run',fresh))}
+function showPick(){panel('pick','ROOM CLEAR  /  UPGRADE','Choose one','Every choice also restores 2 health. The other upgrades are left behind.');let box=document.createElement('div');box.className='actions';offer().forEach(b=>{let btn=button('',()=>claim(b)),strong=document.createElement('strong'),small=document.createElement('span');strong.textContent=b.name;small.textContent=b.note;btn.append(strong,small);box.append(btn)});$('content').append(box);group(button('Backup',()=>dataMenu('pick')))}
+function endMenu(){const won=run.mode==='win';panel('end',won?'BOSS CLEAR  /  COMPLETE':'SIGNAL LOST  /  END',''+(won?'Run complete':'Run ended'),(won?'Boss defeated. ':'Player defeated. ')+run.clear.length+' of '+COUNT+' rooms cleared · '+run.buffs.length+' upgrades.');group(button('New run',fresh,true),button('Backup',()=>dataMenu('end')))}
+function backMenu(){if(back==='home')home();else if(back==='pick')showPick();else if(back==='end')endMenu();else pause()}
+function dataMenu(origin){back=origin;panel('data','CHECKPOINT  /  TRANSFER','Backup code','Export to select your room checkpoint, then copy it. To import, paste a code and review it before replacing your save.');
+ const ta=document.createElement('textarea');ta.setAttribute('aria-label','Backup code');ta.autocapitalize='off';ta.spellcheck=false;ta.placeholder='OFR1.…';$('content').append(ta);
+ const note=document.createElement('div');note.id='note';const say=t=>note.textContent=t;
+ const out=button('Export',()=>{ta.value=encode(saved);ta.focus();ta.select();say('Code selected. Copy with your browser or keyboard.')});out.disabled=!saved;
+ const imp=button('Import',()=>{let v;try{v=decode(ta.value)}catch(_){say('Invalid or unsupported code. Current save unchanged.');return}
+  panel('confirm','BACKUP  /  REVIEW','Replace local run?','Room '+(v.room+1)+' of '+COUNT+' · '+v.buffs.length+' upgrades. The current checkpoint will be replaced.');
+  group(button('Cancel',()=>dataMenu(origin)),button('Import checkpoint',()=>{load(v);persist()},true))
+ });group(out,imp,button('Back',backMenu));$('content').append(note)
+}
+$('menu').onclick=()=>{if(mode==='play')pause()};
+function resize(){const el=$('stage'),w=el.clientWidth,h=el.clientHeight;
+ // 使用整数 CSS 放大倍数，不够一倍时保持原生像素并允许非常小的窗口边缘裁切。
+ const k=Math.max(1,Math.floor(Math.min(w/W,h/H)));cv.style.width=W*k+'px';cv.style.height=H*k+'px';}
+if('ResizeObserver'in window)new ResizeObserver(resize).observe($('stage'));window.addEventListener('resize',resize);
+let debt=0;function frame(ts){
+ if(mode==='play'&&!document.hidden){if(!last)debt=0;else debt+=Math.min((ts-last)/1000,.10);
+  const dt=1/60;while(debt>=dt&&mode==='play'){tick(dt);debt-=dt}last=ts;
+ }else{debt=0;last=0}draw();requestAnimationFrame(frame);
+}
+resize();updateSlots();home();requestAnimationFrame(frame);
+})();
+</script></body></html>
